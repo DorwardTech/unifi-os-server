@@ -15,6 +15,18 @@ Run [UniFi OS Server](https://blog.ui.com/article/introducing-unifi-os-server) d
 
 See [docker-compose.yaml](https://github.com/lemker/unifi-os-server/blob/main/docker-compose.yaml)
 
+## Home Assistant
+
+1. In Home Assistant, go to **[Settings → Apps → App store](https://my.home-assistant.io/redirect/supervisor_store/)**, click **⋮ → Repositories**, fill in `https://github.com/lemker/unifi-os-server`, and click **Add → Close**. Or click the **Add repository** button below, then click **Add → Close**.
+
+   [![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Flemker%2Funifi-os-server)
+
+1. Click the **UniFi OS Server** app, click **Install**, and wait until it's installed.
+1. Optionally, set **UOS_SYSTEM_IP** on the **Configuration** tab. If left empty, the app uses Home Assistant's IP address.
+1. On the **Info** tab, click **Start**, wait a few minutes, and click **Open Web UI**.
+
+For storage, ports, and security notes, see [ha-app/DOCS.md](ha-app/DOCS.md).
+
 ## Kubernetes
 
 See [kubernetes](https://github.com/lemker/unifi-os-server/tree/main/kubernetes)
@@ -25,20 +37,19 @@ Your ingress controller must be modified to accept extra ports. For example, `in
 
 ```yaml
 tcp:
-  5005: "unifi/unifi-os-server-rtp-svc:5005" # Optional
   9543: "unifi/unifi-os-server-id-hub-svc:9543" # Optional
   6789: "unifi/unifi-os-server-mobile-speedtest-svc:6789" # Optional
   8080: "unifi/unifi-os-server-communication-svc:8080"
   8444: "unifi/unifi-os-server-hotspot-secured-svc:8444" # Optional
-  28082: "unifi/unifi-os-server-support-files:28082" # Optional
+  28082: "unifi/unifi-os-server-support-files-svc:28082" # Optional
   5671: "unifi/unifi-os-server-aqmps-svc:5671" # Optional
   8880: "unifi/unifi-os-server-hotspot-redirect-0-svc:8880" # Optional
   8881: "unifi/unifi-os-server-hotspot-redirect-1-svc:8881" # Optional
   8882: "unifi/unifi-os-server-hotspot-redirect-2-svc:8882" # Optional
 udp:
-  3478: "unifi/unifi-os-server-stun-svc:3478"
+  3478: "unifi/unifi-os-server-stun-svc:3478" # Optional
   5514: "unifi/unifi-os-server-syslog-svc:5514" # Optional
-  10003: "unifi/unifi-os-server-discovery-svc:10003"
+  10001: "unifi/unifi-os-server-discovery-svc:10001"
 ```
 
 # Parameters
@@ -70,14 +81,13 @@ Overrides your detected hardware platform. Accepted values are: `synology`.
 | Protocol | Port | Direction | Usage |
 |----|----|----|----|
 | TCP | 11443 | Ingress | UniFi OS Server GUI/API |
-| TCP | 5005 | Ingress | RTP (Real-time Transport Protocol) control protocol |
 | TCP | 9543 | Ingress | UniFi Identity Hub |
 | TCP | 6789 | Ingress | UniFi mobile speed test |
 | TCP | 8080 | Ingress | Device and application communication |
 | TCP | 8444 | Ingress | Secure Portal for Hotspot |
 | UDP | 3478 | Both | STUN for device adoption and communication *(also required for Remote Management)* |
 | UDP | 5514 | Ingress | Remote syslog capture |
-| UDP | 10003 | Ingress | Device discovery during adoption |
+| UDP | 10001 | Ingress | Device discovery during adoption |
 | TCP | 28082 | Ingress | Device support files download |
 | TCP | 5671 | Ingress | AQMPS |
 | TCP | 8880 | Ingress | Hotspot portal redirection (HTTP) |
@@ -93,3 +103,10 @@ The `uosserver` image is provided by UniFi, extracted from the installation bina
 ## Why does the container need specific settings for cgroup and tmpfs?
 
 The underlying structure of UniFi OS Server runs every component as systemd services which requires access to the host `cgroup`.
+
+# Legal
+
+This project is not affiliated with, endorsed by, or supported by Ubiquiti Inc.
+UniFi, the UniFi logo, and UniFi OS are trademarks of Ubiquiti Inc. and are used here only to identify the software this project runs.
+
+This project is licensed under the [GNU Affero General Public License v3.0](LICENSE). UniFi OS Server itself is proprietary software owned by Ubiquiti Inc. and is subject to its own license terms.
