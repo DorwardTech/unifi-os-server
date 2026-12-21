@@ -48,4 +48,13 @@ services:
       interval: 60s
       timeout: 5s
       retries: 3
+    labels:
+      # Coolify's Traefik speaks plain HTTP to backends; UniFi OS only serves
+      # its UI over HTTPS on 443, so pass TLS straight through by SNI.
+      - traefik.enable=true
+      - traefik.tcp.routers.uos-passthrough.rule=HostSNI(`uos.wefixit.au`)
+      - traefik.tcp.routers.uos-passthrough.entrypoints=https
+      - traefik.tcp.routers.uos-passthrough.tls.passthrough=true
+      - traefik.tcp.routers.uos-passthrough.service=uos-passthrough
+      - traefik.tcp.services.uos-passthrough.loadbalancer.server.port=443
     restart: unless-stopped
